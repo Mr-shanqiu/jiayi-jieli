@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: jiayi-postgres
+    environment:
+      POSTGRES_USER: jiayi
+      POSTGRES_PASSWORD: jiayi_dev_only
+      POSTGRES_DB: jiayi
+    ports:
+      - "5433:5432"
+    volumes:
+      - jiayi-pgdata:/var/lib/postgresql/data
+      - ./init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jiayi -d jiayi"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  jiayi-pgdata:

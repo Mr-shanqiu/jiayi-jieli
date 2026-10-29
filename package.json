@@ -1,0 +1,20 @@
+{
+  "name": "jiayi-jieli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "嫁衣接力 · 共享婚服平台",
+  "type": "module",
+  "scripts": {
+    "dev:api": "npm --prefix server run dev",
+    "dev:web": "npm --prefix website run dev -- --host 0.0.0.0 --port 4173 --strictPort",
+    "db:up": "docker compose -f infra/docker-compose.yml up -d",
+    "db:down": "docker compose -f infra/docker-compose.yml down",
+    "migrate": "npm --prefix server run migrate",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test",
+    "typecheck": "npm --prefix server run typecheck"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

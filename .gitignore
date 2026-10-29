@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*
+!.env.example
+server/var/
+*.log
+infra/.backup-drill.key
+
+# 本地验收截图、报告和运行记录不属于公开源码
+.report/
+qa-t02-*/
+website/qa/
+docs/evidence/
+docs/CHECKPOINT.md

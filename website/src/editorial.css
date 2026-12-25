@@ -1,0 +1,389 @@
+/* Pearl white, slate ink and the softer gold of the embroidery. */
+:root {
+  --ink: #344149;
+  --muted: #59676f;
+  --gold: #916d40;
+  --paper: #faf9f6;
+}
+.site-header--bar {
+  position: sticky;
+}
+.site-header-inner {
+  min-height: 82px;
+  padding-block: 16px;
+}
+.site-nav {
+  font-size: 14px;
+}
+.site-nav a,
+.site-nav button {
+  white-space: nowrap;
+}
+.demo-banner {
+  min-height: 34px;
+  padding: 6px 12px;
+  background: #f5f2eb;
+  font-size: 13px;
+}
+.demo-banner a {
+  color: #70532f;
+  border-bottom: 1px solid currentColor;
+}
+.showcase {
+  height: calc(100svh - 88px);
+}
+.demo-banner ~ .showcase {
+  height: calc(100svh - 122px);
+}
+.showcase-hero picture {
+  display: block;
+  height: 100%;
+}
+.showcase-hero-copy {
+  bottom: 13%;
+  box-shadow: none;
+  background: #fffffff0;
+  padding: clamp(26px, 3vw, 48px);
+}
+.showcase-hero-copy h1 span {
+  white-space: nowrap;
+}
+.showcase-hero-copy > p {
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+.showcase-hero .showcase-photo {
+  object-position: 54% 54%;
+}
+.showcase-dress-image img {
+  object-position: 50% 12%;
+}
+.showcase-dress-copy {
+  padding-right: clamp(80px, 7vw, 116px);
+}
+.showcase-description,
+.story > div > p:not(.eyebrow),
+.guide .step p,
+.faq details > p {
+  font-size: 16px;
+  color: #53616b;
+  line-height: 2;
+}
+.showcase-meta,
+.showcase-dress-copy .owner-note p,
+.showcase-dress-copy .owner-note span,
+.card-fee small,
+.dress-card > p,
+.result-meta,
+.section-heading > span {
+  font-size: 14px;
+  color: #52616b;
+}
+.showcase-dots {
+  gap: 0;
+  padding: 2px 14px;
+  bottom: 20px;
+}
+.showcase-dots button {
+  width: 28px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.showcase-dots button:not(.playback)::after {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: auto;
+  border-radius: 50%;
+  background: #abb1b4;
+}
+.showcase-dots button.active {
+  transform: none;
+  background: transparent;
+}
+.showcase-dots button.active::after {
+  background: var(--ink);
+}
+.showcase-dots .playback {
+  width: auto;
+  padding-left: 12px;
+  margin-left: 6px;
+  border-left: 1px solid var(--line);
+  font-size: 13px;
+}
+.story {
+  padding-block: clamp(60px, 8vw, 120px);
+  border-bottom: 1px solid #dfdcd5;
+}
+.eyebrow {
+  color: var(--gold);
+  font-size: 14px;
+}
+.story h2 {
+  line-height: 1.65;
+}
+.collection {
+  padding-block: clamp(52px, 6vw, 96px);
+  scroll-margin-top: 96px;
+}
+.browse-more {
+  text-align: center;
+  margin-top: 40px;
+}
+.guide {
+  background: var(--paper);
+}
+.assurance {
+  padding: 32px 0;
+  border-top: 1px solid #dbd8d1;
+}
+.assurance h3 {
+  font-size: 24px;
+}
+.assurance p {
+  max-width: 45em;
+  line-height: 1.95;
+  margin: 16px 0;
+}
+.faq summary:after {
+  content: "＋";
+  font-family: sans-serif;
+}
+.faq details[open] summary:after {
+  content: "−";
+}
+.invitation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 76px;
+}
+.invitation h2 {
+  font-size: clamp(22px, 2.4vw, 34px);
+  text-wrap: balance;
+  line-height: 1.6;
+}
+.listing-page,
+.detail-page,
+.rules-page {
+  padding-top: 42px;
+}
+.listing-page .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.listing-page .filters {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.listing-page .filters label {
+  min-width: 0;
+}
+.listing-page .filters .search-input {
+  grid-column: span 2;
+}
+.listing-page .filters input,
+.listing-page .filters select,
+.listing-page .filters label > span {
+  font-size: 14px;
+}
+.filter-tools {
+  display: flex;
+  justify-content: flex-end;
+}
+.filter-tools button[aria-controls] {
+  display: none;
+}
+.listing-page .result-meta {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dress-card {
+  min-width: 0;
+}
+.card-fee {
+  flex-wrap: wrap;
+}
+.detail-gallery {
+  top: 104px;
+}
+.cost-box small,
+.detail-summary .muted.small {
+  font-size: 14px;
+}
+@media (max-width: 960px) {
+  .site-nav {
+    gap: 12px;
+    letter-spacing: 1px;
+  }
+  .listing-page .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 820px) {
+  .site-header-inner {
+    min-height: 62px;
+    padding-block: 9px;
+    gap: 0;
+  }
+  .site-nav.open {
+    margin-top: 4px;
+    max-height: 70svh;
+    overflow: auto;
+  }
+  .showcase,
+  .demo-banner ~ .showcase {
+    height: auto;
+  }
+  .showcase-hero {
+    height: calc(100svh - 68px);
+    min-height: 530px;
+    max-height: 960px;
+  }
+  .demo-banner ~ .showcase .showcase-hero {
+    height: calc(100svh - 102px);
+  }
+  .showcase-hero .showcase-photo {
+    object-position: 50% 23%;
+  }
+  .showcase-hero-copy {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 84px 6% 28px;
+    color: white;
+    background: linear-gradient(transparent, rgba(24, 32, 39, 0.55) 38%, rgba(24, 32, 39, 0.76));
+  }
+  .showcase-hero-copy h1 {
+    font-size: clamp(31px, 7.6vw, 40px);
+    line-height: 1.38;
+  }
+  .showcase-hero-copy h1 span {
+    display: block;
+  }
+  .showcase-hero-copy > p {
+    color: white;
+    font-size: 14px;
+    letter-spacing: 0;
+    margin: 12px 0 20px;
+  }
+  .showcase-hero-copy .primary {
+    background: white;
+    color: var(--ink);
+    padding-inline: 22px;
+  }
+  .showcase-hero-copy .underlined {
+    border-color: white;
+  }
+  .showcase-dress,
+  .showcase-dress.reversed {
+    grid-template-columns: 40% 60%;
+    margin-top: 4px;
+  }
+  .showcase-dress-image {
+    height: 100%;
+    min-height: 210px;
+  }
+  .showcase-dress-image img {
+    position: absolute;
+    inset: 0;
+  }
+  .showcase-dress-copy {
+    padding: 24px 16px;
+  }
+  .showcase-dress-copy .eyebrow {
+    margin-bottom: 8px;
+  }
+  .showcase-dress-copy h2 {
+    font-size: 21px;
+    margin: 0 0 10px;
+  }
+  .showcase-dress-copy .owner-note,
+  .showcase-dress-copy .showcase-description,
+  .showcase-final.with-featured {
+    display: none;
+  }
+  .showcase-meta {
+    margin-bottom: 12px;
+    display: grid;
+    gap: 5px;
+  }
+  .showcase-dress-copy .button {
+    font-size: 14px;
+    padding: 10px 14px;
+    min-height: 44px;
+  }
+  .story {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .story h2 {
+    font-size: 28px;
+  }
+  .story > div > p:not(.eyebrow),
+  .guide .step p,
+  .faq details > p {
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  .invitation {
+    display: grid;
+    padding-block: 48px;
+  }
+  .listing-page,
+  .detail-page,
+  .rules-page {
+    padding-top: 24px;
+  }
+  .listing-heading h1 {
+    font-size: 26px;
+  }
+  .listing-page .category-tabs {
+    gap: 18px;
+    margin-top: 8px;
+  }
+  .listing-page .filters:not(.expanded) {
+    display: none;
+  }
+  .filter-tools {
+    justify-content: space-between;
+    margin: 8px 0;
+  }
+  .filter-tools button[aria-controls] {
+    display: block;
+  }
+  .listing-page .result-meta {
+    margin: 14px 0;
+    font-size: 13px;
+  }
+  .listing-page .filters > label {
+    grid-column: 1/-1;
+  }
+  .listing-page .filters input,
+  .listing-page .filters select {
+    font-size: 16px;
+  }
+  .detail-gallery {
+    top: auto;
+  }
+  .demo-banner {
+    gap: 8px;
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .demo-banner a {
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  .showcase-dots .playback {
+    display: none;
+  }
+}

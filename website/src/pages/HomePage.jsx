@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowLeft, MapPin, Heart, MagnifyingGlass, CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { MapPin, Heart, MagnifyingGlass, CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { api } from "../api/client.js";
 import { SiteHeader, SiteFooter } from "../components/SiteChrome.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -27,13 +27,31 @@ const CHAPTER_LABELS = {
 const AUTOPLAY_MS = 5000;
 
 const FALLBACK_CHAPTERS = [
-  { key: "WEDDING_DRESS", title: ["把这一刻，", "留给纯粹的自己。"], caption: "纯粹如初", image: "/images/white-gown.webp" },
-  { key: "CHINESE_BRIDAL", title: ["一针一线，", "都是好意头。"], caption: "锦绣良缘", image: "/images/red-gown.webp" },
-  { key: "TOAST_DRESS", title: ["举杯之间，", "自有光芒。"], caption: "温柔闪耀", image: "/images/champagne-gown.webp" },
+  {
+    key: "WEDDING_DRESS",
+    title: ["把这一刻，", "留给纯粹的自己。"],
+    caption: "纯粹如初",
+    image: "/images/white-gown.webp",
+  },
+  {
+    key: "CHINESE_BRIDAL",
+    title: ["一针一线，", "都是好意头。"],
+    caption: "锦绣良缘",
+    image: "/images/red-gown.webp",
+  },
+  {
+    key: "TOAST_DRESS",
+    title: ["举杯之间，", "自有光芒。"],
+    caption: "温柔闪耀",
+    image: "/images/champagne-gown.webp",
+  },
 ];
 
 export function HomePage() {
   const { user } = useAuth();
+  const demo = import.meta.env.MODE === "demo";
+  const lendPath = demo || user ? "/lend/new" : "/login?from=/lend/new";
+  const [stopped, setStopped] = useState(false);
   const [home, setHome] = useState(null);
   const [state, setState] = useState("loading");
   const [slide, setSlide] = useState(0);
@@ -69,7 +87,10 @@ export function HomePage() {
     const target = clamped * el.clientWidth;
 
     // 后台标签页（rAF 被节流）或用户偏好减少动态效果：直接就位，不播动画。
-    if (document.visibilityState !== "visible" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      document.visibilityState !== "visible" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       cancelAnimationFrame(animRef.current);
       el.scrollLeft = target;
       return;
@@ -117,13 +138,12 @@ export function HomePage() {
   );
 
   useEffect(() => {
-    if (paused) return;
-    if (window.matchMedia("(max-width: 820px)").matches) return;
+    if (paused || stopped) return;
     // 用户偏好减少动态效果时不自动轮播（滚动行为也已被关掉，跳屏会显得突兀）。
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       const el = scrollerRef.current;
-      if (!el) return;
+      if (!el || document.hidden || window.innerWidth <= 820 || el.contains(document.activeElement)) return;
       // 画册完全离开视口后不再轮播，省电也不打扰下方阅读。
       const rect = el.getBoundingClientRect();
       if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
@@ -132,7 +152,7 @@ export function HomePage() {
       goToSlide(next);
     }, AUTOPLAY_MS);
     return () => window.clearInterval(timer);
-  }, [paused, goToSlide, slideCount]);
+  }, [paused, stopped, goToSlide, slideCount]);
 
   // 方向键翻页。
   useEffect(() => {
@@ -167,9 +187,14 @@ export function HomePage() {
 
   return (
     <>
-      <a className="skip-link" href="#collection">
+      <button
+        className="skip-link"
+        onClick={() => {
+          document.getElementById("collection").focus();
+        }}
+      >
         跳转到礼服列表
-      </a>
+      </button>
       <SiteHeader current="home" variant="overlay" />
 
       <section className="showcase" aria-roledescription="画册" aria-label="嫁衣接力">
@@ -180,21 +205,28 @@ export function HomePage() {
             ref={(el) => (slideRefs.current[0] = el)}
             aria-label="首页主视觉"
           >
-            <img
-              className="showcase-photo"
-              src="/images/hero.webp"
-              alt="新娘身穿白色缎面婚纱，裙摆铺展在明亮的石阶前"
-              fetchPriority="high"
-            />
+            <picture>
+              <source
+                media="(max-width: 820px)"
+                srcSet={import.meta.env.BASE_URL + "images/white-gown.webp"}
+              />
+              <img
+                className="showcase-photo"
+                src={import.meta.env.BASE_URL + "images/hero.webp"}
+                alt="新娘身穿白色缎面婚纱，裙摆铺展在明亮的石阶前"
+                fetchPriority="high"
+              />
+            </picture>
             <div className="showcase-hero-copy">
-              <h1>一件嫁衣，不止一次幸福。</h1>
-              <p>婚服免费借用，清洗与物流费用透明。</p>
+              <h1>
+                一件嫁衣，<span>不止一次幸福。</span>
+              </h1>
+              <p>免租金借婚服，归还后按实结算清洗费。</p>
               <div className="showcase-actions">
                 <Link className="button primary" to="/dresses">
                   寻找我的嫁衣
-                  <ArrowRight />
                 </Link>
-                <Link className="underlined" to={user ? "/lend/new" : "/login?from=/lend/new"}>
+                <Link className="underlined" to={lendPath}>
                   我想出借
                 </Link>
               </div>
@@ -223,9 +255,11 @@ export function HomePage() {
                 <p className="eyebrow">{CHAPTER_LABELS[dress.category] ?? dress.category}</p>
                 <h2>{dress.title}</h2>
                 <p className="showcase-description">
-                  {dress.availabilityLabel === "可申请"
-                    ? "清洁完好，等待下一次被穿上。费用在下单前逐项列明。"
-                    : `当前状态：${dress.availabilityLabel}。可以先收藏，等档期空出再申请。`}
+                  {demo
+                    ? dress.story
+                    : dress.availabilityLabel === "可申请"
+                      ? "清洁完好，等待下一次被穿上。费用在下单前逐项列明。"
+                      : `当前状态：${dress.availabilityLabel}。可以先收藏，等档期空出再申请。`}
                 </p>
                 <div className="showcase-meta">
                   <span>
@@ -233,17 +267,19 @@ export function HomePage() {
                     {dress.cityName ?? "城市待补充"}
                   </span>
                   <span>清洗费上限 ¥{formatFen(dress.cleaningCapFen)}</span>
-                  <span>{dress.depositFen > 0 ? `押金 ¥${formatFen(dress.depositFen)}（可退）` : "免押金"}</span>
+                  <span>
+                    {dress.depositFen > 0 ? `押金 ¥${formatFen(dress.depositFen)}（可退）` : "免押金"}
+                  </span>
                 </div>
                 <Link className="button primary" to={`/dresses/${dress.id}`}>
                   看看这件嫁衣
-                  <ArrowRight />
                 </Link>
                 <div className="owner-note">
                   <span>衣主 · {dress.owner.nickname}</span>
                   <p>
-                    已完成接力 {dress.owner.completedCount} 次。
-                    {dress.owner.completedCount === 0 ? "这是它第一次参与接力。" : ""}
+                    {demo
+                      ? "示例故事 · 试着为它写下下一段接力记录"
+                      : `已完成接力 ${dress.owner.completedCount} 次。`}
                   </p>
                 </div>
               </div>
@@ -252,7 +288,7 @@ export function HomePage() {
 
           {/* 最后一屏：收束并把人送进目录。 */}
           <article
-            className="showcase-slide showcase-final"
+            className={"showcase-slide showcase-final" + (hasFeatured ? " with-featured" : "")}
             ref={(el) => (slideRefs.current[1 + featured.length] = el)}
             aria-label="进入礼服目录"
           >
@@ -276,14 +312,12 @@ export function HomePage() {
                 <>
                   <MagnifyingGlass size={30} />
                   <h2>第一批嫁衣正在整理</h2>
-                  <p className="muted">
-                    还没有通过审核的礼服公开展示。我们不会用示例图片冒充真实库存。
-                  </p>
+                  <p className="muted">还没有通过审核的礼服公开展示。我们不会用示例图片冒充真实库存。</p>
                   <div className="showcase-actions">
                     <Link className="button secondary" to="/how-it-works">
                       了解借用流程
                     </Link>
-                    <Link className="button primary" to={user ? "/lend/new" : "/login?from=/lend/new"}>
+                    <Link className="button primary" to={lendPath}>
                       分享我的嫁衣
                     </Link>
                   </div>
@@ -293,13 +327,12 @@ export function HomePage() {
                 <>
                   <p className="eyebrow">为你的婚期，挑选一份心意</p>
                   <h2>找到属于你的那一件</h2>
-                  <p className="muted">继续向下，查看全部可通过审核的礼服与借用流程。</p>
+                  <p className="muted">看好尺寸、婚期与费用，再决定借哪一件。</p>
                   <div className="showcase-actions">
-                    <a className="button primary" href="#collection">
+                    <Link className="button primary" to="/dresses">
                       查看全部礼服
-                      <ArrowRight />
-                    </a>
-                    <Link className="underlined" to={user ? "/lend/new" : "/login?from=/lend/new"}>
+                    </Link>
+                    <Link className="underlined" to={lendPath}>
                       我想出借
                     </Link>
                   </div>
@@ -329,27 +362,43 @@ export function HomePage() {
           </button>
         </div>
 
-        <div className="showcase-dots" role="tablist" aria-label="画册分页">
+        <div className="showcase-dots" role="group" aria-label="画册分页">
           {Array.from({ length: slideCount }, (_, index) => (
             <button
               key={index}
               className={index === slide ? "active" : ""}
               onClick={() => requestSlide(index)}
-              role="tab"
-              aria-selected={index === slide}
+              aria-pressed={index === slide}
               aria-label={`第 ${index + 1} 屏`}
             />
           ))}
-          <span className="showcase-hint">
-            自动播放
-            <ArrowLeft size={12} />
-            <ArrowRight size={12} />
-          </span>
+          <button className="playback" onClick={() => setStopped(!stopped)}>
+            {stopped ? "继续轮播" : "暂停轮播"}
+          </button>
         </div>
       </section>
 
       <main id="top">
-        <section className="collection container" id="collection">
+        <section id="story" className="story container">
+          <div>
+            <p className="eyebrow">从我们自己的嫁衣开始</p>
+            <h2>
+              婚礼只有一天，
+              <br />
+              幸福可以走得更远。
+            </h2>
+          </div>
+          <div>
+            <p>结婚时，我们认真挑选了一件嫁衣。婚礼结束后，它就一直留在衣柜里。</p>
+            <p>
+              我们想，如果它还能陪另一个女孩走过人生中重要的一天，该有多好。于是，我们决定把它借出去，从这一件开始。
+            </p>
+            <Link className="text-link" to="/about">
+              关于嫁衣接力
+            </Link>
+          </div>
+        </section>
+        <section className="collection container" tabIndex={-1} id="collection">
           <div className="section-heading">
             <div>
               <p className="eyebrow">为你的婚期，挑选一份心意</p>
@@ -361,6 +410,11 @@ export function HomePage() {
             </Link>
           </div>
           <DressPreviewGrid />
+          <div className="browse-more">
+            <Link className="button secondary" to="/dresses">
+              按婚期、尺码寻找嫁衣
+            </Link>
+          </div>
         </section>
 
         <section id="guide" className="guide">
@@ -381,12 +435,22 @@ export function HomePage() {
                 </div>
               ))}
             </div>
+            <div className="assurance">
+              <h3>暂付的金额，最后花了多少？</h3>
+              <p>
+                以一件白纱为例，暂付 328 元，含清洗费上限 128 元和押金 200 元。若实际清洗 98
+                元，验收无争议后共退 230 元，最终花费 98 元。
+              </p>
+              <Link className="text-link" to="/fees">
+                查看费用与退款规则
+              </Link>
+            </div>
             <div className="faq">
               <details>
                 <summary>免费借用，需要承担哪些费用？</summary>
                 <p>
                   嫁衣本身不收取租金。清洗费上限、可退押金与往返运费会在申请前逐项列明，衣主确认后再支付。
-                  清洗费按实结算，低于预收的部分退回。
+                  标准往返运费由衣主承担。清洗费按实结算，多退不补。
                 </p>
               </details>
               <details>
@@ -398,36 +462,21 @@ export function HomePage() {
               <details>
                 <summary>我也想把自己的嫁衣借出去。</summary>
                 <p>
-                  准备真实照片、尺寸、衣况和可借档期。信息审核通过后才会公开，衣服仍归你所有，你可以随时暂停新申请。
+                  正式出借需先登录并完成实名核验，再提交照片、尺寸、衣况和可借档期。审核通过后才会公开，衣服仍归你所有。
                 </p>
-                <Link className="text-link" to={user ? "/lend/new" : "/login?from=/lend/new"}>
-                  登记我的嫁衣
-                  <ArrowRight />
+                <Link className="text-link" to={lendPath}>
+                  {demo ? "体验出借流程" : "登记我的嫁衣"}
                 </Link>
               </details>
             </div>
           </div>
         </section>
 
-        <section id="story" className="story container">
-          <div>
-            <p className="eyebrow">从我们自己的嫁衣开始</p>
-            <h2>
-              婚礼只有一天，
-              <br />
-              幸福可以走得更远。
-            </h2>
-          </div>
-          <div>
-            <p>
-              结婚时认真挑选的嫁衣，婚礼后便安静地留在了衣柜里。我们想，如果它还能陪另一位新娘走过重要的一天，该有多好。
-            </p>
-            <p>于是，有了嫁衣接力。你可以来寻找一件嫁衣，也可以把自己的那件分享出来。让被珍惜过的美好，继续被珍惜。</p>
-            <Link className="button secondary" to={user ? "/lend/new" : "/login?from=/lend/new"}>
-              让我的嫁衣继续幸福
-              <ArrowRight />
-            </Link>
-          </div>
+        <section className="invitation container">
+          <h2>衣柜里的那件嫁衣，还想再穿一次吗？</h2>
+          <Link className="button primary" to={lendPath}>
+            {demo ? "体验出借" : "分享我的嫁衣"}
+          </Link>
         </section>
       </main>
       <SiteFooter />
@@ -469,7 +518,13 @@ function DressPreviewGrid() {
       </div>
     );
   }
-  return <div className="dress-grid">{items.map((dress) => <DressCard key={dress.id} dress={dress} />)}</div>;
+  return (
+    <div className="dress-grid">
+      {items.map((dress) => (
+        <DressCard key={dress.id} dress={dress} />
+      ))}
+    </div>
+  );
 }
 
 export { CHAPTER_LABELS, FALLBACK_CHAPTERS };

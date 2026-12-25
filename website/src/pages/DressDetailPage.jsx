@@ -207,7 +207,7 @@ export function DressDetailPage() {
                   <strong>¥0</strong>
                 </div>
                 <div>
-                  <span>清洗费上限（按实结算，多退少补）</span>
+                  <span>清洗费上限（按实结算，多退不补）</span>
                   <strong>¥{formatFen(dress.cleaningCapFen)}</strong>
                 </div>
                 <div>
@@ -219,7 +219,7 @@ export function DressDetailPage() {
                   <strong>¥{formatFen(dress.cleaningCapFen + dress.depositFen)}</strong>
                 </div>
                 <small>
-                  标准往返运费由衣主承担（本版默认规则）。费用在上一位借用者归还、清洗完成后才会有实际差额结算。
+                  衣主承担标准往返运费。归还验收通过且无争议后退押金，清洗凭证审核后退差价，超出上限由衣主承担。
                 </small>
               </div>
 

@@ -94,10 +94,31 @@ const PAGES = {
 };
 
 export function RulesPage({ page }) {
-  const content = PAGES[page] ?? PAGES["how-it-works"];
+  const demo = import.meta.env.MODE === "demo";
+  const content =
+    demo && page === "help"
+      ? {
+          title: "体验指南",
+          intro: "所有礼服、衣主、档期和款项均为示例。请勿填写真实联系方式。",
+          sections: [
+            {
+              heading: "怎样体验借用？",
+              body: "在目录中选一件礼服，选择 14 至 180 天后的婚期，连续使用最多 7 天。寄送与清洗也占用档期。提交后按提示模拟暂付、签收、归还和退款。",
+            },
+            {
+              heading: "怎样当一次衣主？",
+              body: "从「分享嫁衣」选择示例礼服，自定清洗上限与押金。模拟上架后生成一条示例申请，可以同意或婉拒。礼服仅自己可见。",
+            },
+            {
+              heading: "体验记录在哪里？",
+              body: "在「我的体验」继续之前的模拟订单，或打开「我的心愿单」查看收藏。进度保存在当前标签页，关闭后可能丢失。点击「重置体验」并确认即可清空记录。",
+            },
+          ],
+        }
+      : (PAGES[page] ?? PAGES["how-it-works"]);
   return (
     <>
-      <SiteHeader />
+      <SiteHeader current={page} />
       <main className="rules-page" id="top">
         <div className="container narrow-container">
           <Link className="text-link back-link" to="/">
@@ -105,7 +126,13 @@ export function RulesPage({ page }) {
           </Link>
           <h1>{content.title}</h1>
           <p className="muted">{content.intro}</p>
-          <p className="draft-badge">草案版本 · 正式规则生效前仅供参考</p>
+          {demo && page === "help" ? (
+            <Link className="text-link" to="/me">
+              进入我的体验
+            </Link>
+          ) : (
+            <p className="draft-badge">草案版本 · 正式规则生效前仅供参考</p>
+          )}
           {content.sections.map((section) => (
             <section key={section.heading}>
               <h2>{section.heading}</h2>

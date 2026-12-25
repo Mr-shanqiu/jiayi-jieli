@@ -1,0 +1,287 @@
+.atelier {
+  padding: 40px 0 90px;
+  min-height: 70svh;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.atelier.slim {
+  max-width: 740px;
+}
+.atelier h1 {
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.4;
+  margin: 12px 0 20px;
+}
+.atelier h2 {
+  margin: 30px 0 16px;
+  font-size: 24px;
+}
+.atelier p {
+  margin: 12px 0 18px;
+}
+.atelier small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.atelier .eyebrow {
+  margin: 0;
+}
+.atelier-grid {
+  display: grid;
+  grid-template-columns: 46% minmax(0, 1fr);
+  align-items: start;
+  gap: 6%;
+  margin-top: 28px;
+}
+.portrait {
+  position: sticky;
+  top: 110px;
+}
+.portrait > img {
+  width: 100%;
+  max-height: 72svh;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+.portrait > div {
+  display: flex;
+  margin-top: 10px;
+  gap: 12px;
+}
+.portrait button {
+  padding: 3px;
+}
+.portrait button img {
+  width: 60px;
+  height: 72px;
+  object-fit: cover;
+}
+.atelier button[aria-pressed="true"] {
+  outline: 1px solid var(--gold);
+  color: #875730;
+}
+.letter {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 2;
+}
+.atelier details {
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.atelier summary {
+  cursor: pointer;
+}
+.date-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.atelier label {
+  display: block;
+  min-width: 0;
+  font-size: 15px;
+}
+.atelier :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  padding: 10px;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #cdd3d6;
+  margin-top: 6px;
+  min-height: 46px;
+}
+.atelier input[type="range"] {
+  accent-color: #966d38;
+  display: block;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.atelier .buttons {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 24px 0;
+}
+.atelier .buttons .button {
+  gap: 10px;
+  padding-inline: 22px;
+}
+.atelier .plan {
+  color: #3a664d;
+}
+.atelier button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+.bill {
+  background: #f7f5f1;
+  padding: 18px 24px;
+  margin: 16px 0;
+}
+.bill dl {
+  margin: 0 0 16px;
+}
+.bill dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 15px;
+}
+.bill dd {
+  margin: 0;
+}
+.bill dl div:last-child {
+  border-top: 1px solid #d8d5cf;
+  padding-top: 10px;
+  font-size: 18px;
+}
+.bill label b {
+  float: right;
+}
+.bill strong {
+  color: #785427;
+}
+.relay-line {
+  margin: 24px 0 24px 8px;
+  padding: 0 0 0 24px;
+  border-left: 1px solid #cdbb9e;
+  list-style: none;
+}
+.relay-line li {
+  position: relative;
+  margin: 20px 0;
+}
+.relay-line li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: white;
+  border: 2px solid #ab874e;
+  border-radius: 50%;
+  position: absolute;
+  left: -31px;
+  top: 8px;
+}
+.samples {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 22px 0;
+}
+.samples button {
+  padding: 6px;
+  font-size: 14px;
+}
+.samples img {
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  margin-bottom: 8px;
+}
+.order-title,
+.journey-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 24px 0;
+}
+.order-title img {
+  width: 24%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+}
+.order-title h1,
+.order-title p {
+  margin: 6px 0;
+}
+.progress {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  font-size: 14px;
+  margin: 24px 0;
+  gap: 3px;
+}
+.progress li {
+  flex: 1;
+  text-align: center;
+  border-top: 3px solid #e3e6e7;
+  color: var(--muted);
+  padding-top: 10px;
+}
+.progress .passed {
+  border-color: #b2925e;
+  color: #785427;
+}
+.progress [aria-current] {
+  font-weight: 700;
+}
+.atelier form {
+  margin: 26px 0;
+}
+.journey-row {
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.journey-row span:last-child {
+  margin-left: auto;
+  white-space: nowrap;
+  color: #77532d;
+}
+.journey-row img {
+  width: 62px;
+  height: 80px;
+  object-fit: cover;
+}
+@media (max-width: 820px) {
+  .atelier {
+    padding: 20px 0 58px;
+  }
+  .atelier-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-top: 22px;
+  }
+  .portrait {
+    position: static;
+  }
+  .portrait > img {
+    max-height: 53svh;
+  }
+  .date-pair {
+    gap: 8px;
+  }
+  .atelier input[type="date"] {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+  .atelier .buttons {
+    gap: 10px;
+  }
+  .atelier .buttons .button {
+    padding-inline: 16px;
+  }
+  .journey-row,
+  .order-title {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .bill {
+    padding: 16px;
+  }
+  .samples {
+    gap: 6px;
+  }
+  .samples button {
+    font-size: 13px;
+    padding: 4px;
+  }
+}

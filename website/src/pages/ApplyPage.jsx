@@ -544,7 +544,7 @@ export function ApplyPage() {
                 <h2>4. 确认规则</h2>
                 <p className="muted small">
                   当前规则版本 {dress.policyVersion}：确认尺寸与瑕疵、按约定日期使用与寄回；
-                  押金在验收通过后按规则退回，清洗费按实结算、多退少补。
+                  押金在验收通过后按规则退回，清洗费按实结算、多退不补。
                 </p>
                 <label className="checkbox">
                   <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} />

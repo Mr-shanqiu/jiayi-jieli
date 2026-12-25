@@ -11,6 +11,7 @@ import { useAuth } from "../auth/AuthContext.jsx";
  * 其他页面用默认 variant="bar"，页面自己留出顶部空间。
  */
 export function SiteHeader({ current = "home", variant = "bar" }) {
+  const demo = import.meta.env.MODE === "demo";
   const { user } = useAuth();
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
@@ -40,26 +41,35 @@ export function SiteHeader({ current = "home", variant = "bar" }) {
           <Link to="/" onClick={() => setMenu(false)} aria-current={current === "home" ? "page" : undefined}>
             首页
           </Link>
-          <Link to="/dresses" onClick={() => setMenu(false)} aria-current={current === "dresses" ? "page" : undefined}>
+          <Link
+            to="/dresses"
+            onClick={() => setMenu(false)}
+            aria-current={current === "dresses" ? "page" : undefined}
+          >
             寻找嫁衣
           </Link>
           <Link to="/how-it-works" onClick={() => setMenu(false)}>
             如何借用
           </Link>
-          <button onClick={() => go(user ? "/lend/new" : "/login?from=/lend/new")}>分享嫁衣</button>
+          <button onClick={() => go(demo || user ? "/lend/new" : "/login?from=/lend/new")}>分享嫁衣</button>
           <Link to="/about" onClick={() => setMenu(false)}>
             关于我们
           </Link>
-          <Link className="site-nav-search icon-button" to="/dresses" aria-label="搜索嫁衣">
+          <Link
+            className="site-nav-search icon-button"
+            to="/dresses?search=1"
+            aria-label="搜索嫁衣"
+            onClick={() => setMenu(false)}
+          >
             <MagnifyingGlass size={18} />
           </Link>
           <Link
             className="site-nav-account"
-            to={user ? "/me" : "/login"}
+            to={demo || user ? "/me" : "/login"}
             onClick={() => setMenu(false)}
             aria-current={current === "account" ? "page" : undefined}
           >
-            {user ? "个人中心" : "登录 / 注册"}
+            {demo ? "我的体验" : user ? "个人中心" : "登录 / 注册"}
           </Link>
         </nav>
       </div>
@@ -75,10 +85,11 @@ export function SiteFooter() {
         嫁衣接力
       </Link>
       <span>一件嫁衣，不止一次幸福。</span>
-      <small>清洗与物流费用透明；无真实库存时不展示可申请入口。</small>
-      <a className="back-top" href="#top" aria-label="回到顶部">
+      <Link to="/fees">费用与退押金</Link>
+      <Link to="/help">常见问题</Link>
+      <button className="back-top" onClick={() => window.scrollTo({ top: 0 })} aria-label="回到顶部">
         ↑
-      </a>
+      </button>
     </footer>
   );
 }

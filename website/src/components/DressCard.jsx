@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Heart, MapPin } from "@phosphor-icons/react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Heart, MapPin } from "@phosphor-icons/react";
 import { api, ApiError } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 
@@ -10,6 +10,8 @@ import { useAuth } from "../auth/AuthContext.jsx";
  */
 export function DressCard({ dress, onChange }) {
   const { user } = useAuth();
+  const { search } = useLocation();
+  const detail = "/dresses/" + dress.id + (dress.demoOnly ? search : "");
   const navigate = useNavigate();
   const [favorited, setFavorited] = useState(!!dress.isFavorite);
   const [busy, setBusy] = useState(false);
@@ -18,7 +20,7 @@ export function DressCard({ dress, onChange }) {
   async function toggleFavorite(event) {
     event.preventDefault();
     event.stopPropagation();
-    if (!user) {
+    if (!user && !dress.demoOnly) {
       navigate(`/login?from=/dresses/${dress.id}`);
       return;
     }
@@ -39,7 +41,7 @@ export function DressCard({ dress, onChange }) {
   return (
     <article className="dress-card">
       <div className="card-image">
-        <Link className="photo-button" to={`/dresses/${dress.id}`} aria-label={`查看${dress.title}`}>
+        <Link className="photo-button" to={detail} aria-label={`查看${dress.title}`}>
           {dress.coverUrl ? (
             <img src={dress.coverUrl} alt={dress.title} loading="lazy" />
           ) : (
@@ -57,9 +59,8 @@ export function DressCard({ dress, onChange }) {
         </button>
         <span className="free-badge">{dress.depositFen > 0 ? `押金 ¥${formatFen(dress.depositFen)} 可退` : "免押金"}</span>
       </div>
-      <Link className="card-title" to={`/dresses/${dress.id}`}>
+      <Link className="card-title" to={detail}>
         {dress.title}
-        <ArrowRight />
       </Link>
       <p>
         <span>

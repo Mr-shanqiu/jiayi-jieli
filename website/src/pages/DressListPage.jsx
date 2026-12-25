@@ -39,6 +39,7 @@ const DEPOSIT_OPTIONS = [
 
 export function DressListPage() {
   const [params, setParams] = useSearchParams();
+  const [expanded, setExpanded] = useState(false);
   const [items, setItems] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [state, setState] = useState("loading");
@@ -91,6 +92,12 @@ export function DressListPage() {
     if (value) next.set(key, value);
     else next.delete(key);
     next.delete("cursor");
+    if (key === "useStart" && value && (!filters.useEnd || filters.useEnd < value)) next.set("useEnd", value);
+    if (key === "useEnd" && value && !filters.useStart) next.set("useStart", value);
+    if (!value && (key === "useStart" || key === "useEnd")) {
+      next.delete("useStart");
+      next.delete("useEnd");
+    }
     setParams(next, { replace: true });
   }
 
@@ -114,7 +121,12 @@ export function DressListPage() {
     }
   }
 
-  const hasFilters = [...params.keys()].some((key) => key !== "sort");
+  const hasFilters = Object.entries(filters).some(([key, v]) => key !== "sort" && v);
+  const showFilters = expanded || params.has("search");
+  function toggleFilters() {
+    if (params.has("search")) update("search", "");
+    setExpanded(!showFilters);
+  }
 
   return (
     <>
@@ -123,8 +135,7 @@ export function DressListPage() {
         <div className="container">
           <div className="section-heading listing-heading">
             <div>
-              <p className="eyebrow">为你的婚期，挑选一份心意</p>
-              <h2>找到属于你的那一件</h2>
+              <h1>寻找嫁衣</h1>
             </div>
             <Link className="save-filter" to="/me/favorites">
               我的心愿单
@@ -144,7 +155,22 @@ export function DressListPage() {
             ))}
           </div>
 
-          <div className="filters">
+          <div className="filter-tools">
+            <button
+              className="text-link"
+              aria-controls="dress-filters"
+              aria-expanded={showFilters}
+              onClick={toggleFilters}
+            >
+              {showFilters ? "收起筛选" : "搜索与筛选"}
+            </button>
+            {hasFilters && (
+              <button className="text-link" onClick={reset}>
+                清除筛选
+              </button>
+            )}
+          </div>
+          <div id="dress-filters" className={showFilters ? "filters expanded" : "filters"}>
             <label className="search-input">
               <MagnifyingGlass />
               <input
@@ -176,7 +202,11 @@ export function DressListPage() {
             </label>
             <label>
               <span>尺码</span>
-              <select aria-label="按尺码筛选" value={filters.size} onChange={(event) => update("size", event.target.value)}>
+              <select
+                aria-label="按尺码筛选"
+                value={filters.size}
+                onChange={(event) => update("size", event.target.value)}
+              >
                 {SIZE_OPTIONS.map((value) => (
                   <option key={value || "all"} value={value}>
                     {SIZE_LABELS[value]}
@@ -186,7 +216,11 @@ export function DressListPage() {
             </label>
             <label>
               <span>城市</span>
-              <select aria-label="按城市筛选" value={filters.cityCode} onChange={(event) => update("cityCode", event.target.value)}>
+              <select
+                aria-label="按城市筛选"
+                value={filters.cityCode}
+                onChange={(event) => update("cityCode", event.target.value)}
+              >
                 {CITIES.map((city) => (
                   <option key={city.value || "all"} value={city.value}>
                     {city.label}
@@ -196,7 +230,11 @@ export function DressListPage() {
             </label>
             <label>
               <span>押金</span>
-              <select aria-label="按押金筛选" value={filters.depositFen} onChange={(event) => update("depositFen", event.target.value)}>
+              <select
+                aria-label="按押金筛选"
+                value={filters.depositFen}
+                onChange={(event) => update("depositFen", event.target.value)}
+              >
                 {DEPOSIT_OPTIONS.map((option) => (
                   <option key={option.value || "all"} value={option.value}>
                     {option.label}
@@ -206,7 +244,11 @@ export function DressListPage() {
             </label>
             <label>
               <span>排序</span>
-              <select aria-label="排序方式" value={filters.sort} onChange={(event) => update("sort", event.target.value)}>
+              <select
+                aria-label="排序方式"
+                value={filters.sort}
+                onChange={(event) => update("sort", event.target.value)}
+              >
                 <option value="newest">最新加入</option>
                 <option value="cleaning_asc">清洗费从低到高</option>
               </select>
@@ -215,10 +257,16 @@ export function DressListPage() {
 
           <div className="result-meta">
             <span aria-live="polite">
-              {state === "ready" ? `${items.length} 件礼服` : "正在读取礼服…"}
-              {filters.useStart && filters.useEnd ? ` · 按 ${filters.useStart} 至 ${filters.useEnd} 的完整占用区间筛选` : ""}
+              {state === "ready"
+                ? `${items.length} 件礼服`
+                : state === "loading"
+                  ? "正在读取礼服…"
+                  : "暂时无法显示结果"}
+              {state === "ready" && filters.useStart && filters.useEnd
+                ? ` · 按 ${filters.useStart} 至 ${filters.useEnd} 的完整占用区间筛选`
+                : ""}
             </span>
-            <span>费用为清洗上限与可退押金，申请确认前不会扣款</span>
+            <span>免租金 · 清洗费多退不补</span>
           </div>
 
           {state === "loading" && <p className="muted">正在读取礼服…</p>}
@@ -226,8 +274,8 @@ export function DressListPage() {
           {state === "error" && (
             <div className="state-block" role="alert">
               <p className="form-error">{error}</p>
-              <button className="button secondary" onClick={() => setParams(new URLSearchParams(params), { replace: true })}>
-                重试
+              <button className="button secondary" onClick={reset}>
+                清除筛选
               </button>
             </div>
           )}
@@ -249,7 +297,7 @@ export function DressListPage() {
             </div>
           )}
 
-          {items.length > 0 && (
+          {state === "ready" && items.length > 0 && (
             <>
               <div className="dress-grid">
                 {items.map((dress) => (

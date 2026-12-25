@@ -148,7 +148,7 @@ export function PaymentPanel({ order, mockMode, onChanged, compact = false }) {
       </div>
       <ul className="payment-breakdown">
         <li>
-          <span>清洗费上限（按实结算，多退少补）</span>
+          <span>清洗费上限（按实结算，多退不补）</span>
           <span>¥{formatFen(order.amounts.cleaningCapFen)}</span>
         </li>
         <li>
